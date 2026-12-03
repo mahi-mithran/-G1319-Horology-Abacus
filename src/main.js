@@ -1,0 +1,136 @@
+// Entry point: finds the DOM, creates the Game, wires the view hooks and attaches listeners once.
+
+import { Game, SCENES } from './game.js';
+import { Renderer } from './renderer.js';
+import { createInput } from './input.js';
+import { LEVELS } from './levels.js';
+
+const $ = (id) => document.getElementById(id);
+
+const dom = {
+  body: document.body,
+  canvas: $('game-canvas'),
+  screens: Array.from(document.querySelectorAll('[data-screen]')),
+  hudLevel: $('hud-level'),
+  hudName: $('hud-name'),
+  hudScore: $('hud-score'),
+  hudHealth: $('hud-health'),
+  hudTimer: $('hud-timer'),
+  hudWater: $('hud-water'),
+  doneEyebrow: $('done-eyebrow'),
+  doneTally: $('done-tally'),
+  doneNext: $('done-next'),
+  doneAuto: $('done-auto'),
+  overTitle: $('over-title'),
+  overDetail: $('over-detail'),
+  overScore: $('over-score'),
+  winScore: $('win-score')
+};
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer = new Renderer(dom.canvas, { reducedMotion });
+
+function showScreen(scene) {
+  for (const el of dom.screens) {
+    const active = el.dataset.screen === scene;
+    el.hidden = !active;
+    if (active) {
+      const focusEl = el.querySelector('[data-focus]');
+      if (focusEl) requestAnimationFrame(() => focusEl.focus({ preventScroll: true }));
+    }
+  }
+  if (scene === SCENES.PLAYING) {
+    // Return focus to the page so keyboard play never activates a hidden button.
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  }
+}
+
+function fillTally(state) {
+  const s = state.lastLevelScore;
+  if (!s) return;
+  dom.doneTally.innerHTML = '';
+  const rows = [
+    ['Movement bonus', s.base], ['Time bonus', s.timeBonus], ['Mainspring bonus', s.healthBonus],
+    ['Level total', s.total], ['Score', state.score]
+  ];
+  for (const [label, value] of rows) {
+    const dt = document.createElement('dt'); dt.textContent = label;
+    const dd = document.createElement('dd'); dd.textContent = `+${value}`;
+    if (label === 'Score') dd.textContent = String(value);
+    dom.doneTally.append(dt, dd);
+  }
+}
+
+function onScene(scene, state) {
+  dom.body.dataset.scene = scene;
+  dom.body.dataset.theme = scene === SCENES.MENU ? 'menu' : state.level.theme;
+  showScreen(scene);
+  if (scene === SCENES.LEVEL_DONE) {
+    dom.doneEyebrow.textContent = `Level ${state.level.id} of ${LEVELS.length} complete`;
+    fillTally(state);
+    const next = LEVELS[state.levelIndex + 1];
+    dom.doneNext.textContent = next ? `Next: ${next.name} (${next.difficulty}) — ${next.blurb}` : '';
+  } else if (scene === SCENES.OVER) {
+    dom.overTitle.textContent = state.loseReason === 'mainspring' ? 'Mainspring Snapped' : 'Ledger Locked';
+    dom.overDetail.textContent = state.loseDetail;
+    dom.overScore.textContent = String(state.score);
+  } else if (scene === SCENES.WIN) {
+    dom.winScore.textContent = String(state.score);
+  }
+}
+
+const hudCache = {};
+function setText(el, key, value) {
+  if (hudCache[key] !== value) { hudCache[key] = value; el.textContent = value; }
+}
+
+function onHud(state) {
+  if (!state.water) return;
+  setText(dom.hudLevel, 'level', `${state.level.id} / ${LEVELS.length}`);
+  setText(dom.hudName, 'name', state.level.name);
+  setText(dom.hudScore, 'score', String(state.score));
+  setText(dom.hudTimer, 'timer', `${Math.max(0, state.timeLeft).toFixed(1)}s`);
+  dom.hudTimer.classList.toggle('warn', state.timeLeft <= 10);
+  const w = state.water;
+  setText(dom.hudWater, 'water', w.dryCount > 0 ? `${Math.ceil(w.timer)}s${w.finalPhase ? ' ×2' : ''}` : 'flooded');
+  dom.hudWater.classList.toggle('warn', w.dryCount > 0 && w.timer <= 3);
+  const hearts = `${state.health}/${state.maxHealth}`;
+  if (hudCache.hearts !== hearts) {
+    hudCache.hearts = hearts;
+    dom.hudHealth.innerHTML = '';
+    for (let i = 0; i < state.maxHealth; i++) {
+      const span = document.createElement('span');
+      span.className = i < state.health ? 'heart' : 'heart empty';
+      span.textContent = '♥';
+      dom.hudHealth.append(span);
+    }
+    dom.hudHealth.setAttribute('aria-label', `Health ${state.health} of ${state.maxHealth}`);
+  }
+  if (state.scene === SCENES.LEVEL_DONE) {
+    setText(dom.doneAuto, 'auto', `Continuing automatically in ${Math.max(0, Math.ceil(state.levelDoneTimer))}s…`);
+  }
+}
+
+const game = new Game({
+  renderer,
+  hooks: { onScene, onHud },
+  raf: window.requestAnimationFrame.bind(window)
+});
+
+createInput({ root: document.body, canvas: dom.canvas, win: window }, (action) => {
+  if (action.type === 'point') {
+    const cell = renderer.cellAt(game.state, action.x, action.y);
+    if (cell) game.handle({ type: 'cell', rod: cell.rod, col: cell.col });
+    return;
+  }
+  game.handle(action);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) game.pauseIfPlaying();
+});
+
+game.start();
+
+// Exposed only for automated browser tests; not used by the game itself.
+if (new URLSearchParams(location.search).has('test')) window.__horology = game;

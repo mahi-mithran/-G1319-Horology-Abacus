@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0a04">
+  <title>Horology Abacus</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23c9a24a' stroke-width='5' stroke-dasharray='4 2.8'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffd27a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body data-theme="menu" data-scene="menu">
+  <div id="app" class="app">
+    <header class="hud" id="hud" aria-label="Game status">
+      <div class="hud-block">
+        <span class="hud-label">Level</span>
+        <span class="hud-value" id="hud-level">1 / 6</span>
+      </div>
+      <div class="hud-block hud-name">
+        <span class="hud-label">Movement</span>
+        <span class="hud-value" id="hud-name">—</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Score</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Mainspring</span>
+        <span class="hud-value hearts" id="hud-health" aria-label="Health 3 of 3"></span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Ledger</span>
+        <span class="hud-value" id="hud-timer">0.0</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Water</span>
+        <span class="hud-value" id="hud-water">—</span>
+      </div>
+      <button class="hud-btn" type="button" data-action="pause" aria-label="Pause (Esc)">❚❚</button>
+    </header>
+
+    <main class="stage" id="stage">
+      <canvas id="game-canvas" aria-label="Horology Abacus play field. Use arrow keys or W A S D to move beads."></canvas>
+
+      <!-- Start screen -->
+      <section class="overlay" id="screen-menu" data-screen="menu" aria-labelledby="title">
+        <div class="panel panel-wide">
+          <p class="eyebrow">A clockwork physics puzzle</p>
+          <h1 id="title" class="title">Horology <span>Abacus</span></h1>
+          <p class="lede">Inside a pocketwatch, slide brass beads along escapement rods until every column matches its ledger.
+            Water rises every ten seconds and locks the lowest rod — fix the bottom first, and dodge slipping mainspring coils.</p>
+          <div class="menu-actions">
+            <button class="btn btn-primary" type="button" data-action="start" data-focus>Wind the Watch &amp; Start</button>
+          </div>
+          <div class="controls-panel">
+            <h2>Controls</h2>
+            <ul>
+              <li><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd> choose a rod</li>
+              <li><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> slide the bead</li>
+              <li><kbd>Space</kbd> next dry rod</li>
+              <li><kbd>Esc</kbd> pause / resume</li>
+              <li>Click or tap a cell to slide that rod's bead there</li>
+              <li>Touch devices: use the brass pad below the board</li>
+            </ul>
+            <h2>Rules</h2>
+            <ul>
+              <li>Each column's beads must add up to the ledger number above it.</li>
+              <li>Every 10&nbsp;s the water drowns the lowest dry lever and locks that bead in place.</li>
+              <li>A red flashing spiral is a mainspring coil: move the bead off before it slips (−1&nbsp;♥).</li>
+              <li>Lose if the ledger timer runs out, a lock makes balance impossible, or your mainspring snaps.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause -->
+      <section class="overlay" id="screen-paused" data-screen="paused" aria-labelledby="pause-title" hidden>
+        <div class="panel">
+          <h2 id="pause-title" class="screen-title">Movement Paused</h2>
+          <p>The balance wheel is held. Timer, water and coils are frozen.</p>
+          <div class="menu-actions">
+            <button class="btn btn-primary" type="button" data-action="resume" data-focus>Resume</button>
+            <button class="btn" type="button" data-action="restart">Restart Game</button>
+            <button class="btn btn-ghost" type="button" data-action="menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level complete -->
+      <section class="overlay" id="screen-levelDone" data-screen="levelDone" aria-labelledby="done-title" hidden>
+        <div class="panel">
+          <p class="eyebrow" id="done-eyebrow">Level complete</p>
+          <h2 id="done-title" class="screen-title">Ledger Balanced</h2>
+          <dl class="tally" id="done-tally"></dl>
+          <p class="next-up" id="done-next"></p>
+          <div class="menu-actions">
+            <button class="btn btn-primary" type="button" data-action="continue" data-focus>Continue</button>
+            <button class="btn btn-ghost" type="button" data-action="menu">Main Menu</button>
+          </div>
+          <p class="auto" id="done-auto"></p>
+        </div>
+      </section>
+
+      <!-- Game over -->
+      <section class="overlay" id="screen-over" data-screen="over" aria-labelledby="over-title" hidden>
+        <div class="panel panel-danger">
+          <p class="eyebrow">Game over</p>
+          <h2 id="over-title" class="screen-title">Ledger Locked</h2>
+          <p id="over-detail"></p>
+          <p class="score-line">Score: <strong id="over-score">0</strong></p>
+          <div class="menu-actions">
+            <button class="btn btn-primary" type="button" data-action="retry" data-focus>Retry Level</button>
+            <button class="btn" type="button" data-action="restart">Restart Game</button>
+            <button class="btn btn-ghost" type="button" data-action="menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory -->
+      <section class="overlay overlay-clear" id="screen-win" data-screen="win" aria-labelledby="win-title" hidden>
+        <div class="panel panel-gold">
+          <p class="eyebrow">All six movements balanced</p>
+          <h2 id="win-title" class="title title-win">Master <span>Horologist</span></h2>
+          <p>The grand complication chimes. Every ledger closed before the water rose.</p>
+          <p class="score-line big">Final score: <strong id="win-score">0</strong></p>
+          <div class="menu-actions">
+            <button class="btn btn-primary" type="button" data-action="restart" data-focus>Play Again</button>
+            <button class="btn btn-ghost" type="button" data-action="menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="touchpad" id="touchpad" aria-label="Touch controls">
+      <button type="button" class="pad" data-pad="up" aria-label="Previous rod">▲</button>
+      <button type="button" class="pad" data-pad="left" aria-label="Slide left">◀</button>
+      <button type="button" class="pad pad-next" data-pad="next" aria-label="Next rod">Next</button>
+      <button type="button" class="pad" data-pad="right" aria-label="Slide right">▶</button>
+      <button type="button" class="pad" data-pad="down" aria-label="Next rod down">▼</button>
+      <button type="button" class="pad pad-pause" data-pad="pause" aria-label="Pause">❚❚</button>
+    </nav>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

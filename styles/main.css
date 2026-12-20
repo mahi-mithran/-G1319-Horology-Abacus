@@ -150,8 +150,8 @@ body[data-scene='menu'] .hud { opacity: 0.35; }
 .heart { color: #ff5a5a; text-shadow: 0 0 8px rgba(255, 80, 80, 0.7); }
 .heart.empty { color: #4a3a2a; text-shadow: none; }
 
+.hud-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .hud-btn {
-  margin-left: auto;
   width: 42px; height: 42px;
   border-radius: 50%;
   border: 2px solid var(--brass);
@@ -160,6 +160,7 @@ body[data-scene='menu'] .hud { opacity: 0.35; }
   font-size: 0.9rem;
   cursor: pointer;
 }
+.hud-btn.muted { opacity: 0.5; }
 .hud-btn:hover { filter: brightness(1.2); }
 
 /* ---------- Stage ---------- */

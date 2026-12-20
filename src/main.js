@@ -5,6 +5,7 @@ import { Renderer } from './renderer.js';
 import { createInput } from './input.js';
 import { LEVELS } from './levels.js';
 import { balancedCount } from './beads.js';
+import { createAudio } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -24,6 +25,7 @@ const dom = {
   hudTimerBar: $('hud-timer-bar'),
   hudWater: $('hud-water'),
   hudWaterBar: $('hud-water-bar'),
+  btnSound: $('btn-sound'),
   doneEyebrow: $('done-eyebrow'),
   doneTally: $('done-tally'),
   doneNext: $('done-next'),
@@ -196,9 +198,25 @@ function onHud(state) {
   }
 }
 
+const audio = createAudio();
+function syncSoundBtn() {
+  if (!dom.btnSound) return;
+  const muted = audio.isMuted();
+  dom.btnSound.textContent = muted ? '✕' : '♪';
+  dom.btnSound.classList.toggle('muted', muted);
+  dom.btnSound.setAttribute('aria-pressed', String(muted));
+  dom.btnSound.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+}
+syncSoundBtn();
+if (dom.btnSound) dom.btnSound.addEventListener('click', () => { audio.toggleMute(); syncSoundBtn(); });
+
 const game = new Game({
   renderer,
-  hooks: { onScene, onHud },
+  hooks: {
+    onScene,
+    onHud,
+    onEvents: (events) => audio.playEvents(events)
+  },
   raf: window.requestAnimationFrame.bind(window)
 });
 

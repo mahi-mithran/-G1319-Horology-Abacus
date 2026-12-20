@@ -93,6 +93,7 @@ export class Game {
     dt = Math.min(MAX_DT, Math.max(0, dt));
     this.update(dt);
     if (this.renderer) this.renderer.render(this.state, dt);
+    if (this.hooks.onEvents && this.state.events.length) this.hooks.onEvents(this.state.events, this.state);
     this.state.events.length = 0;
     if (this.hooks.onHud) this.hooks.onHud(this.state);
   }

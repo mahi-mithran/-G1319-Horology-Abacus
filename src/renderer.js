@@ -292,7 +292,7 @@ export class Renderer {
     if (this.shake > 0) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
     this.drawBackground(ctx, state, pal, inLevel ? state.level.movement : 'steady');
     if (inLevel) {
-      this.drawFrame(ctx, pal);
+      this.drawFrame(ctx, state, pal);
       this.drawLedger(ctx, state, pal);
       this.drawRods(ctx, state, pal);
       this.drawHover(ctx, state, pal);
@@ -340,16 +340,27 @@ export class Renderer {
     ctx.fillRect(-20, -20, this.w + 40, this.h + 40);
   }
 
-  drawFrame(ctx, pal) {
+  drawFrame(ctx, state, pal) {
     const L = this.layout;
     const b = L.board;
     const x = b.x - L.lever - 4, y = b.y - L.header, w = b.w + L.lever + 8, h = b.h + L.header + 6;
+    const coilUrgent = state.scene === 'playing' && state.coils && state.coils.list.some((c) => c.t < 1.0);
     roundRect(ctx, x, y, w, h, 14);
     ctx.fillStyle = 'rgba(0,0,0,0.38)';
     ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = pal.brass;
+    ctx.save();
+    if (coilUrgent) {
+      const pulse = this.reducedMotion ? 1 : 0.65 + 0.35 * Math.sin(state.clock * 20);
+      ctx.strokeStyle = `rgba(255, 86, 52, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 4;
+      ctx.shadowColor = '#ff3b1f';
+      ctx.shadowBlur = this.reducedMotion ? 6 : 16 * pulse;
+    } else {
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = pal.brass;
+    }
     ctx.stroke();
+    ctx.restore();
     // screws
     ctx.fillStyle = pal.brass;
     for (const [sx, sy] of [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + h - 10], [x + w - 10, y + h - 10]]) {

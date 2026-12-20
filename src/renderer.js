@@ -539,6 +539,23 @@ export class Renderer {
       const x = b.x + (bead.pos + 0.5) * L.cellW;
       const y = b.y + (bead.rod + 0.5) * L.rowH;
       const selected = bead.rod === state.selected && !bead.locked;
+      const delta = bead.col - bead.pos;
+      if (!this.reducedMotion && Math.abs(delta) > 0.03) {
+        const tailLen = Math.min(0.65, Math.abs(delta)) * L.cellW;
+        const tailX = x - Math.sign(delta) * tailLen;
+        const tg = ctx.createLinearGradient(tailX, y, x, y);
+        tg.addColorStop(0, 'rgba(255, 224, 140, 0)');
+        tg.addColorStop(1, pal.accent + '66');
+        ctx.save();
+        ctx.strokeStyle = tg;
+        ctx.lineWidth = radius * 1.15;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(tailX, y);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.save();
       ctx.shadowColor = selected ? pal.accent : 'rgba(0,0,0,0.6)';
       ctx.shadowBlur = selected ? 18 : 8;

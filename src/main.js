@@ -294,12 +294,25 @@ window.addEventListener('keydown', (e) => {
   }
 }, true);
 
+function haptic(events) {
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+  for (const ev of events) {
+    if (ev.type === 'slip') { try { navigator.vibrate(45); } catch {} return; }
+    if (ev.type === 'lock') { try { navigator.vibrate(25); } catch {} return; }
+    if (ev.type === 'colBalanced') { try { navigator.vibrate(15); } catch {} return; }
+    if (ev.type === 'move') { try { navigator.vibrate(8); } catch {} return; }
+  }
+}
+
 const game = new Game({
   renderer,
   hooks: {
     onScene,
     onHud,
-    onEvents: (events) => audio.playEvents(events)
+    onEvents: (events) => {
+      audio.playEvents(events);
+      haptic(events);
+    }
   },
   raf: window.requestAnimationFrame.bind(window)
 });

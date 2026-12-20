@@ -401,15 +401,20 @@ kbd {
   -webkit-user-select: none;
 }
 .pad {
-  min-height: 44px;
+  min-height: 50px;
   border-radius: 12px;
   border: 2px solid var(--brass);
   background: radial-gradient(circle at 40% 30%, #5a4618, #1f1606);
   color: var(--brass-hi);
   font: bold 1.05rem var(--font-ui);
   touch-action: manipulation;
+  transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.12s ease;
 }
-.pad:active { filter: brightness(1.5); transform: scale(0.96); }
+.pad:active {
+  filter: brightness(1.5);
+  transform: scale(0.95);
+  box-shadow: 0 0 12px rgba(255, 210, 122, 0.55);
+}
 .pad[data-pad='up'] { grid-area: up; }
 .pad[data-pad='down'] { grid-area: down; }
 .pad[data-pad='left'] { grid-area: left; }

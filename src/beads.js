@@ -55,6 +55,14 @@ export function isBalanced(beads, targets) {
   return sums.every((s, i) => s === targets[i]);
 }
 
+export function balancedCount(sums, targets) {
+  let count = 0;
+  for (let i = 0; i < targets.length; i++) {
+    if (sums[i] === targets[i]) count++;
+  }
+  return count;
+}
+
 // Can the unlocked beads still be arranged so every column hits its target?
 // Small backtracking search; levels are at most 8 rods x 7 columns.
 export function isSolvable(beads, targets) {

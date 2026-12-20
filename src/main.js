@@ -4,6 +4,7 @@ import { Game, SCENES } from './game.js';
 import { Renderer } from './renderer.js';
 import { createInput } from './input.js';
 import { LEVELS } from './levels.js';
+import { balancedCount } from './beads.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,6 +15,7 @@ const dom = {
   hudLevel: $('hud-level'),
   hudLevelDots: $('hud-level-dots'),
   hudName: $('hud-name'),
+  hudBalanced: $('hud-balanced'),
   hudScore: $('hud-score'),
   hudHealth: $('hud-health'),
   hudTimer: $('hud-timer'),
@@ -101,6 +103,9 @@ function onHud(state) {
     }
   }
   setText(dom.hudName, 'name', state.level.name);
+  const bCount = balancedCount(state.sums, state.targets);
+  setText(dom.hudBalanced, 'balanced', `${bCount} / ${state.columns}`);
+  dom.hudBalanced.classList.toggle('ok', state.columns > 0 && bCount === state.columns);
   setText(dom.hudScore, 'score', String(state.score));
   setText(dom.hudTimer, 'timer', `${Math.max(0, state.timeLeft).toFixed(1)}s`);
   dom.hudTimer.classList.toggle('warn', state.timeLeft <= 10);

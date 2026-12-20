@@ -39,6 +39,7 @@ const dom = {
   overScore: $('over-score'),
   overBest: $('over-best'),
   winScore: $('win-score'),
+  winStats: $('win-stats'),
   winBest: $('win-best'),
   menuBest: $('menu-best'),
   menuBestVal: $('menu-best-val')
@@ -150,6 +151,11 @@ function onScene(scene, state) {
   } else if (scene === SCENES.WIN) {
     const { best, isNew } = saveBestScore(state.score);
     dom.winScore.textContent = String(state.score);
+    fillStats(dom.winStats, [
+      ['Movements', `${LEVELS.length} / ${LEVELS.length}`],
+      ['Total Moves', String(state.totalMoves)],
+      ['Total Time', `${state.totalTime.toFixed(1)}s`]
+    ]);
     if (dom.winBest) {
       dom.winBest.hidden = best <= 0;
       dom.winBest.textContent = isNew ? `★ New best score: ${best}` : `Best score: ${best}`;

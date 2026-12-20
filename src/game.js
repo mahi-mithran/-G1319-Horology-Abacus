@@ -49,6 +49,8 @@ function createState() {
     scoreAtLevelStart: 0,
     lastLevelScore: null,
     moves: 0,
+    totalMoves: 0,
+    totalTime: 0,
     loseReason: null,
     loseDetail: '',
     levelDoneTimer: 0,
@@ -112,6 +114,8 @@ export class Game {
   newRun() {
     const s = this.state;
     s.score = 0;
+    s.totalMoves = 0;
+    s.totalTime = 0;
     s.lastLevelScore = null;
     s.seed = this.fixedSeed !== null ? this.fixedSeed : Math.floor(Math.random() * 1e9);
     s.rng = mulberry32(s.seed);
@@ -247,6 +251,7 @@ export class Game {
     const s = this.state;
     const before = s.sums.slice();
     s.moves += 1;
+    s.totalMoves += 1;
     s.sums = columnSums(s.beads, s.columns);
     s.events.push({ type: 'move', rod: bead.rod, col: bead.col });
     s.sums.forEach((sum, c) => {
@@ -269,6 +274,7 @@ export class Game {
     if (s.scene !== SCENES.PLAYING) return; // paused/menus freeze timer, water and coils
 
     s.levelTime += dt;
+    s.totalTime += dt;
     updateBeads(s.beads, dt);
 
     // Water

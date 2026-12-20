@@ -309,6 +309,34 @@ kbd {
   letter-spacing: 0.04em;
 }
 .best-badge strong { font-family: var(--font-num); color: var(--accent); }
+.stat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto 6px;
+}
+.stat-chip {
+  display: flex;
+  flex-direction: column;
+  min-width: 78px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 162, 74, 0.4);
+  background: rgba(255, 224, 140, 0.06);
+  font-variant-numeric: tabular-nums;
+}
+.stat-chip span {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.stat-chip strong {
+  font-family: var(--font-num);
+  font-size: 1rem;
+  color: var(--brass-hi);
+}
 
 /* ---------- Touch pad (shown on touch devices) ---------- */
 .touchpad {

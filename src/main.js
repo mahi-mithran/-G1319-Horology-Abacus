@@ -31,6 +31,7 @@ const dom = {
   doneNext: $('done-next'),
   doneAuto: $('done-auto'),
   btnHoldAuto: $('btn-hold-auto'),
+  pauseStats: $('pause-stats'),
   overTitle: $('over-title'),
   overDetail: $('over-detail'),
   overScore: $('over-score'),
@@ -95,12 +96,32 @@ function fillTally(state) {
   }
 }
 
+function fillStats(container, items) {
+  if (!container) return;
+  container.innerHTML = '';
+  for (const [label, value] of items) {
+    const chip = document.createElement('div');
+    chip.className = 'stat-chip';
+    const span = document.createElement('span'); span.textContent = label;
+    const strong = document.createElement('strong'); strong.textContent = value;
+    chip.append(span, strong);
+    container.append(chip);
+  }
+}
+
 function onScene(scene, state) {
   dom.body.dataset.scene = scene;
   dom.body.dataset.theme = scene === SCENES.MENU ? 'menu' : state.level.theme;
   showScreen(scene);
   if (scene === SCENES.MENU) {
     renderMenuBest();
+  } else if (scene === SCENES.PAUSED) {
+    fillStats(dom.pauseStats, [
+      ['Level', `${state.level.id} / ${LEVELS.length}`],
+      ['Balanced', `${balancedCount(state.sums, state.targets)} / ${state.columns}`],
+      ['Moves', String(state.moves)],
+      ['Elapsed', `${state.levelTime.toFixed(1)}s`]
+    ]);
   } else if (scene === SCENES.LEVEL_DONE) {
     saveBestScore(state.score);
     dom.doneEyebrow.textContent = `Level ${state.level.id} of ${LEVELS.length} complete`;

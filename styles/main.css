@@ -46,6 +46,7 @@ html, body {
 
 /* ---------- HUD ---------- */
 .hud {
+  position: relative;
   display: flex;
   align-items: center;
   gap: clamp(8px, 2vw, 22px);
@@ -94,6 +95,22 @@ body[data-scene='menu'] .hud { opacity: 0.35; }
 }
 .water-bar-fill.warn { background: var(--danger); }
 .water-bar-fill.racing { background: #ffd866; }
+.timer-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.timer-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--brass), var(--accent));
+  transition: width 0.12s linear, background-color 0.25s;
+}
+.timer-fill.warn { background: var(--danger); }
 .hud-value.ok { color: var(--ok); }
 .hud-score-wrap { position: relative; display: inline-flex; align-items: baseline; }
 .hud-value.bump { animation: score-bump 0.35s ease; }

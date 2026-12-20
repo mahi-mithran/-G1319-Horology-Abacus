@@ -21,6 +21,7 @@ const dom = {
   hudScorePop: $('hud-score-pop'),
   hudHealth: $('hud-health'),
   hudTimer: $('hud-timer'),
+  hudTimerBar: $('hud-timer-bar'),
   hudWater: $('hud-water'),
   hudWaterBar: $('hud-water-bar'),
   doneEyebrow: $('done-eyebrow'),
@@ -163,6 +164,11 @@ function onHud(state) {
   setText(dom.hudScore, 'score', String(state.score));
   setText(dom.hudTimer, 'timer', `${Math.max(0, state.timeLeft).toFixed(1)}s`);
   dom.hudTimer.classList.toggle('warn', state.timeLeft <= 10);
+  if (dom.hudTimerBar) {
+    const tPct = state.level.timeLimit > 0 ? Math.max(0, Math.min(100, (state.timeLeft / state.level.timeLimit) * 100)) : 0;
+    dom.hudTimerBar.style.width = `${tPct.toFixed(1)}%`;
+    dom.hudTimerBar.classList.toggle('warn', state.timeLeft <= 10);
+  }
   const w = state.water;
   setText(dom.hudWater, 'water', w.dryCount > 0 ? `${Math.ceil(w.timer)}s${w.finalPhase ? ' ×2' : ''}` : 'flooded');
   dom.hudWater.classList.toggle('warn', w.dryCount > 0 && w.timer <= 3);

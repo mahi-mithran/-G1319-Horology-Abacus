@@ -47,7 +47,14 @@ const dom = {
   menuBest: $('menu-best'),
   menuBestVal: $('menu-best-val'),
   menuLevels: $('menu-levels'),
+  srLive: $('sr-live')
 };
+
+function announce(msg) {
+  if (!dom.srLive || !msg) return;
+  dom.srLive.textContent = '';
+  requestAnimationFrame(() => { if (dom.srLive) dom.srLive.textContent = msg; });
+}
 
 const BEST_KEY = 'horology-abacus-best-score';
 function loadBestScore() {
@@ -139,6 +146,7 @@ function onScene(scene, state) {
     renderMenuBest();
     renderMenuLevels();
   } else if (scene === SCENES.PAUSED) {
+    announce('Game paused.');
     fillStats(dom.pauseStats, [
       ['Level', `${state.level.id} / ${LEVELS.length}`],
       ['Balanced', `${balancedCount(state.sums, state.targets)} / ${state.columns}`],
@@ -304,6 +312,20 @@ function haptic(events) {
   }
 }
 
+function announceEvents(events) {
+  for (const ev of events) {
+    if (ev.type === 'colBalanced') announce(`Column ${ev.col + 1} balanced.`);
+    else if (ev.type === 'lock') announce(`Rod ${ev.rod + 1} locked by rising water.`);
+    else if (ev.type === 'slip') announce(`Mainspring coil slipped on rod ${ev.rod + 1}. One heart lost.`);
+    else if (ev.type === 'riseSoon') announce('Water rising soon.');
+    else if (ev.type === 'finalPhase') announce('Water speed doubled!');
+    else if (ev.type === 'ledgerWarn') announce('Ten seconds remaining.');
+    else if (ev.type === 'levelComplete') announce('Level complete.');
+    else if (ev.type === 'victory') announce('Victory! All six movements balanced.');
+    else if (ev.type === 'lose') announce('Game over.');
+  }
+}
+
 const game = new Game({
   renderer,
   hooks: {
@@ -312,6 +334,7 @@ const game = new Game({
     onEvents: (events) => {
       audio.playEvents(events);
       haptic(events);
+      announceEvents(events);
     }
   },
   raf: window.requestAnimationFrame.bind(window)

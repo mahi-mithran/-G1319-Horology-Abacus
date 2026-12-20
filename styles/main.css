@@ -187,6 +187,15 @@ body[data-scene='menu'] .hud { opacity: 0.35; }
   z-index: 3;
 }
 .overlay[hidden] { display: none; }
+.overlay-help { z-index: 5; }
+.help-list {
+  margin: 10px 0 6px;
+  padding-left: 18px;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
 .overlay-clear { background: radial-gradient(ellipse at center, rgba(10, 8, 3, 0.2), rgba(5, 4, 1, 0.6)); }
 
 .panel {

@@ -49,6 +49,7 @@
         <span class="water-bar" aria-hidden="true"><span class="water-bar-fill" id="hud-water-bar"></span></span>
       </div>
       <div class="hud-actions">
+        <button class="hud-btn" id="btn-help" type="button" aria-label="Quick help" title="Controls & rules">?</button>
         <button class="hud-btn" id="btn-sound" type="button" aria-label="Toggle sound" aria-pressed="false" title="Toggle sound">♪</button>
         <button class="hud-btn" type="button" data-action="pause" aria-label="Pause (Esc)" title="Pause (Esc)">❚❚</button>
       </div>
@@ -152,6 +153,24 @@
           <div class="menu-actions">
             <button class="btn btn-primary" type="button" data-action="restart" data-focus>Play Again</button>
             <button class="btn btn-ghost" type="button" data-action="menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+      <!-- Quick Help -->
+      <section class="overlay overlay-help" id="screen-help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+        <div class="panel">
+          <p class="eyebrow">Reference</p>
+          <h2 id="help-title" class="screen-title">Controls &amp; Rules</h2>
+          <ul class="help-list">
+            <li><kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd> choose rod · <kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> slide bead</li>
+            <li><kbd>1</kbd>–<kbd>7</kbd> jump bead to column · <kbd>Space</kbd> next dry rod</li>
+            <li><kbd>R</kbd> retry level · <kbd>Esc</kbd> / <kbd>P</kbd> pause &amp; resume</li>
+            <li>Match every column sum to its top ledger number before the timer expires.</li>
+            <li>Water rises from the bottom and locks the lowest dry rod (droplet icon).</li>
+            <li>Move beads off red flashing coils before the ring closes (−1 ♥ on slip).</li>
+          </ul>
+          <div class="menu-actions">
+            <button class="btn btn-primary" type="button" id="btn-help-close">Got It</button>
           </div>
         </div>
       </section>

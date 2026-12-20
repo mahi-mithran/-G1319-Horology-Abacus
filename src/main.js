@@ -26,6 +26,9 @@ const dom = {
   hudWater: $('hud-water'),
   hudWaterBar: $('hud-water-bar'),
   btnSound: $('btn-sound'),
+  btnHelp: $('btn-help'),
+  screenHelp: $('screen-help'),
+  btnHelpClose: $('btn-help-close'),
   doneEyebrow: $('done-eyebrow'),
   doneTally: $('done-tally'),
   doneNext: $('done-next'),
@@ -249,6 +252,30 @@ function syncSoundBtn() {
 }
 syncSoundBtn();
 if (dom.btnSound) dom.btnSound.addEventListener('click', () => { audio.toggleMute(); syncSoundBtn(); });
+
+let helpResumes = false;
+function openHelp() {
+  if (!dom.screenHelp || !dom.screenHelp.hidden) return;
+  helpResumes = game.state.scene === SCENES.PLAYING;
+  if (helpResumes) game.pauseIfPlaying();
+  dom.screenHelp.hidden = false;
+  if (dom.btnHelpClose) requestAnimationFrame(() => dom.btnHelpClose.focus({ preventScroll: true }));
+}
+function closeHelp() {
+  if (!dom.screenHelp || dom.screenHelp.hidden) return;
+  dom.screenHelp.hidden = true;
+  if (helpResumes && game.state.scene === SCENES.PAUSED) game.handle({ type: 'resume' });
+  helpResumes = false;
+}
+if (dom.btnHelp) dom.btnHelp.addEventListener('click', openHelp);
+if (dom.btnHelpClose) dom.btnHelpClose.addEventListener('click', closeHelp);
+if (dom.screenHelp) dom.screenHelp.addEventListener('click', (e) => { if (e.target === dom.screenHelp) closeHelp(); });
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape' && dom.screenHelp && !dom.screenHelp.hidden) {
+    e.stopImmediatePropagation();
+    closeHelp();
+  }
+}, true);
 
 const game = new Game({
   renderer,

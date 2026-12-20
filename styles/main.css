@@ -265,6 +265,13 @@ kbd {
 .score-line { font-size: 1.1rem; }
 .score-line.big { font-size: 1.4rem; }
 .score-line strong { font-family: var(--font-num); color: var(--brass-hi); }
+.best-badge {
+  margin: 8px auto 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.best-badge strong { font-family: var(--font-num); color: var(--accent); }
 
 /* ---------- Touch pad (shown on touch devices) ---------- */
 .touchpad {

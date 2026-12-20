@@ -29,8 +29,31 @@ const dom = {
   overTitle: $('over-title'),
   overDetail: $('over-detail'),
   overScore: $('over-score'),
-  winScore: $('win-score')
+  overBest: $('over-best'),
+  winScore: $('win-score'),
+  winBest: $('win-best'),
+  menuBest: $('menu-best'),
+  menuBestVal: $('menu-best-val')
 };
+
+const BEST_KEY = 'horology-abacus-best-score';
+function loadBestScore() {
+  try { return Math.max(0, Number(localStorage.getItem(BEST_KEY)) || 0); } catch { return 0; }
+}
+function saveBestScore(score) {
+  const prev = loadBestScore();
+  if (score > prev) {
+    try { localStorage.setItem(BEST_KEY, String(score)); } catch {}
+    return { best: score, isNew: true };
+  }
+  return { best: prev, isNew: false };
+}
+function renderMenuBest() {
+  const best = loadBestScore();
+  if (!dom.menuBest) return;
+  dom.menuBest.hidden = best <= 0;
+  if (dom.menuBestVal) dom.menuBestVal.textContent = String(best);
+}
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new Renderer(dom.canvas, { reducedMotion });
@@ -71,17 +94,30 @@ function onScene(scene, state) {
   dom.body.dataset.scene = scene;
   dom.body.dataset.theme = scene === SCENES.MENU ? 'menu' : state.level.theme;
   showScreen(scene);
-  if (scene === SCENES.LEVEL_DONE) {
+  if (scene === SCENES.MENU) {
+    renderMenuBest();
+  } else if (scene === SCENES.LEVEL_DONE) {
+    saveBestScore(state.score);
     dom.doneEyebrow.textContent = `Level ${state.level.id} of ${LEVELS.length} complete`;
     fillTally(state);
     const next = LEVELS[state.levelIndex + 1];
     dom.doneNext.textContent = next ? `Next: ${next.name} (${next.difficulty}) — ${next.blurb}` : '';
   } else if (scene === SCENES.OVER) {
+    const { best, isNew } = saveBestScore(state.score);
     dom.overTitle.textContent = state.loseReason === 'mainspring' ? 'Mainspring Snapped' : 'Ledger Locked';
     dom.overDetail.textContent = state.loseDetail;
     dom.overScore.textContent = String(state.score);
+    if (dom.overBest) {
+      dom.overBest.hidden = best <= 0;
+      dom.overBest.textContent = isNew ? `New best score: ${best}` : `Best score: ${best}`;
+    }
   } else if (scene === SCENES.WIN) {
+    const { best, isNew } = saveBestScore(state.score);
     dom.winScore.textContent = String(state.score);
+    if (dom.winBest) {
+      dom.winBest.hidden = best <= 0;
+      dom.winBest.textContent = isNew ? `★ New best score: ${best}` : `Best score: ${best}`;
+    }
   }
 }
 

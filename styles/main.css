@@ -333,6 +333,32 @@ kbd {
   letter-spacing: 0.04em;
 }
 .best-badge strong { font-family: var(--font-num); color: var(--accent); }
+.level-preview {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px auto 0;
+}
+.lvl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  background: rgba(255, 224, 140, 0.05);
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lvl-pill i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.lvl-pill strong { color: var(--ink); font-weight: 600; }
 .stat-strip {
   display: flex;
   flex-wrap: wrap;

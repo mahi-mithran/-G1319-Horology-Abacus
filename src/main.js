@@ -45,7 +45,8 @@ const dom = {
   winStats: $('win-stats'),
   winBest: $('win-best'),
   menuBest: $('menu-best'),
-  menuBestVal: $('menu-best-val')
+  menuBestVal: $('menu-best-val'),
+  menuLevels: $('menu-levels'),
 };
 
 const BEST_KEY = 'horology-abacus-best-score';
@@ -65,6 +66,21 @@ function renderMenuBest() {
   if (!dom.menuBest) return;
   dom.menuBest.hidden = best <= 0;
   if (dom.menuBestVal) dom.menuBestVal.textContent = String(best);
+}
+function renderMenuLevels() {
+  if (!dom.menuLevels || dom.menuLevels.childElementCount > 0) return;
+  for (const lvl of LEVELS) {
+    const pill = document.createElement('span');
+    pill.className = 'lvl-pill';
+    pill.title = `${lvl.name} — ${lvl.blurb}`;
+    const dot = document.createElement('i');
+    dot.style.background = lvl.palette.accent;
+    const label = document.createElement('strong');
+    label.textContent = `${lvl.id}. ${lvl.difficulty}`;
+    const dims = document.createTextNode(` ${lvl.columns}×${lvl.values.length}`);
+    pill.append(dot, label, dims);
+    dom.menuLevels.append(pill);
+  }
 }
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -121,6 +137,7 @@ function onScene(scene, state) {
   showScreen(scene);
   if (scene === SCENES.MENU) {
     renderMenuBest();
+    renderMenuLevels();
   } else if (scene === SCENES.PAUSED) {
     fillStats(dom.pauseStats, [
       ['Level', `${state.level.id} / ${LEVELS.length}`],

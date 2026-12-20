@@ -161,7 +161,9 @@ body[data-scene='menu'] .hud { opacity: 0.35; }
   cursor: pointer;
 }
 .hud-btn.muted { opacity: 0.5; }
-.hud-btn:hover { filter: brightness(1.2); }
+.hud-btn:hover { filter: brightness(1.2); transform: scale(1.06); }
+.hud-btn:active { transform: scale(0.94); }
+.hud-btn { transition: transform 0.14s ease, filter 0.14s ease, opacity 0.2s ease; }
 
 /* ---------- Stage ---------- */
 .stage { position: relative; min-height: 0; }
@@ -225,6 +227,8 @@ body[data-scene='menu'] .hud { opacity: 0.35; }
 .menu-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 6px; }
 
 .btn {
+  position: relative;
+  overflow: hidden;
   font: inherit;
   font-weight: bold;
   padding: 11px 20px;
@@ -233,15 +237,26 @@ body[data-scene='menu'] .hud { opacity: 0.35; }
   background: linear-gradient(180deg, #4a3a16, #241a07);
   color: var(--brass-hi);
   cursor: pointer;
-  transition: transform 0.12s, filter 0.12s;
+  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.2s ease;
 }
-.btn:hover { filter: brightness(1.18); transform: translateY(-1px); }
-.btn:active { transform: translateY(1px); }
+.btn:hover { filter: brightness(1.18); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); }
+.btn:active { transform: translateY(1px) scale(0.97); }
 .btn-primary {
   background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #000));
   color: #140e02;
   border-color: var(--brass-hi);
 }
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.35) 50%, transparent 80%);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+  pointer-events: none;
+}
+.btn-primary:hover::after { transform: translateX(120%); }
+body[data-scene='menu'] .btn-primary { animation: cta-glow 2.6s ease-in-out infinite; }
 .btn-ghost { background: transparent; }
 .btn-sm { margin-top: 6px; padding: 6px 14px; font-size: 0.8rem; }
 
@@ -403,6 +418,10 @@ kbd {
 @keyframes score-pop {
   0% { opacity: 1; transform: translate(-50%, 4px) scale(0.9); }
   100% { opacity: 0; transform: translate(-50%, -18px) scale(1.05); }
+}
+@keyframes cta-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 210, 122, 0.25); }
+  50% { box-shadow: 0 0 18px 2px rgba(255, 210, 122, 0.55); }
 }
 
 @media (prefers-reduced-motion: reduce) {

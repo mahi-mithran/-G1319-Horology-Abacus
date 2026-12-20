@@ -48,6 +48,7 @@ function createState() {
     score: 0,
     scoreAtLevelStart: 0,
     lastLevelScore: null,
+    moves: 0,
     loseReason: null,
     loseDetail: '',
     levelDoneTimer: 0,
@@ -135,6 +136,7 @@ export class Game {
     s.loseDetail = '';
     s.levelTime = 0;
     s.levelDoneTimer = 0;
+    s.moves = 0;
     s.flags = { ledgerWarn: false, riseWarnAt: -1 };
     s.events.length = 0;
     s.events.push({ type: 'levelStart', level: level.id });
@@ -235,6 +237,7 @@ export class Game {
   afterMove(bead) {
     const s = this.state;
     const before = s.sums.slice();
+    s.moves += 1;
     s.sums = columnSums(s.beads, s.columns);
     s.events.push({ type: 'move', rod: bead.rod, col: bead.col });
     s.sums.forEach((sum, c) => {

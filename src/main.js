@@ -16,6 +16,7 @@ const dom = {
   hudLevelDots: $('hud-level-dots'),
   hudName: $('hud-name'),
   hudBalanced: $('hud-balanced'),
+  hudMoves: $('hud-moves'),
   hudScore: $('hud-score'),
   hudHealth: $('hud-health'),
   hudTimer: $('hud-timer'),
@@ -53,13 +54,14 @@ function fillTally(state) {
   if (!s) return;
   dom.doneTally.innerHTML = '';
   const rows = [
+    ['Moves', state.moves],
     ['Movement bonus', s.base], ['Time bonus', s.timeBonus], ['Mainspring bonus', s.healthBonus],
     ['Level total', s.total], ['Score', state.score]
   ];
   for (const [label, value] of rows) {
     const dt = document.createElement('dt'); dt.textContent = label;
     const dd = document.createElement('dd'); dd.textContent = `+${value}`;
-    if (label === 'Score') dd.textContent = String(value);
+    if (label === 'Score' || label === 'Moves') dd.textContent = String(value);
     dom.doneTally.append(dt, dd);
   }
 }
@@ -106,6 +108,7 @@ function onHud(state) {
   const bCount = balancedCount(state.sums, state.targets);
   setText(dom.hudBalanced, 'balanced', `${bCount} / ${state.columns}`);
   dom.hudBalanced.classList.toggle('ok', state.columns > 0 && bCount === state.columns);
+  setText(dom.hudMoves, 'moves', String(state.moves));
   setText(dom.hudScore, 'score', String(state.score));
   setText(dom.hudTimer, 'timer', `${Math.max(0, state.timeLeft).toFixed(1)}s`);
   dom.hudTimer.classList.toggle('warn', state.timeLeft <= 10);

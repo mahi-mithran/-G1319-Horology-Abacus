@@ -580,6 +580,16 @@ export class Renderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(bead.value), x, y + 1);
+      if (selected && state.scene === 'playing') {
+        const nudge = this.reducedMotion ? 0 : Math.sin(state.clock * 6) * 2;
+        ctx.save();
+        ctx.fillStyle = pal.accent;
+        ctx.globalAlpha = 0.85;
+        ctx.font = `bold ${Math.max(10, Math.round(radius * 0.55))}px ${UI_FONT}`;
+        if (bead.col > 0) ctx.fillText('‹', x - radius * 1.45 - nudge, y + 1);
+        if (bead.col < state.columns - 1) ctx.fillText('›', x + radius * 1.45 + nudge, y + 1);
+        ctx.restore();
+      }
       if (bead.locked) {
         // padlock badge
         const lx = x + radius * 0.8, ly = y - radius * 0.8, s = Math.max(5, radius * 0.32);

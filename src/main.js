@@ -32,8 +32,10 @@ const dom = {
   doneAuto: $('done-auto'),
   btnHoldAuto: $('btn-hold-auto'),
   pauseStats: $('pause-stats'),
+  overEyebrow: $('over-eyebrow'),
   overTitle: $('over-title'),
   overDetail: $('over-detail'),
+  overStats: $('over-stats'),
   overScore: $('over-score'),
   overBest: $('over-best'),
   winScore: $('win-score'),
@@ -130,8 +132,16 @@ function onScene(scene, state) {
     dom.doneNext.textContent = next ? `Next: ${next.name} (${next.difficulty}) — ${next.blurb}` : '';
   } else if (scene === SCENES.OVER) {
     const { best, isNew } = saveBestScore(state.score);
-    dom.overTitle.textContent = state.loseReason === 'mainspring' ? 'Mainspring Snapped' : 'Ledger Locked';
+    const snap = state.loseReason === 'mainspring';
+    if (dom.overEyebrow) dom.overEyebrow.textContent = snap ? '⚠ Mainspring Failure' : '⏱ Time / Lock Failure';
+    dom.overTitle.textContent = snap ? 'Mainspring Snapped' : 'Ledger Locked';
     dom.overDetail.textContent = state.loseDetail;
+    fillStats(dom.overStats, [
+      ['Level', `${state.level.id} / ${LEVELS.length}`],
+      ['Balanced', `${balancedCount(state.sums, state.targets)} / ${state.columns}`],
+      ['Moves', String(state.moves)],
+      ['Elapsed', `${state.levelTime.toFixed(1)}s`]
+    ]);
     dom.overScore.textContent = String(state.score);
     if (dom.overBest) {
       dom.overBest.hidden = best <= 0;

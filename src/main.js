@@ -12,6 +12,7 @@ const dom = {
   canvas: $('game-canvas'),
   screens: Array.from(document.querySelectorAll('[data-screen]')),
   hudLevel: $('hud-level'),
+  hudLevelDots: $('hud-level-dots'),
   hudName: $('hud-name'),
   hudScore: $('hud-score'),
   hudHealth: $('hud-health'),
@@ -87,6 +88,18 @@ function setText(el, key, value) {
 function onHud(state) {
   if (!state.water) return;
   setText(dom.hudLevel, 'level', `${state.level.id} / ${LEVELS.length}`);
+  const dotsKey = `${state.levelIndex}:${state.scene}`;
+  if (hudCache.dots !== dotsKey && dom.hudLevelDots) {
+    hudCache.dots = dotsKey;
+    dom.hudLevelDots.innerHTML = '';
+    for (let i = 0; i < LEVELS.length; i++) {
+      const dot = document.createElement('span');
+      const done = state.scene === SCENES.WIN || i < state.levelIndex || (state.scene === SCENES.LEVEL_DONE && i === state.levelIndex);
+      const current = !done && i === state.levelIndex;
+      dot.className = `level-dot${done ? ' done' : current ? ' current' : ''}`;
+      dom.hudLevelDots.append(dot);
+    }
+  }
   setText(dom.hudName, 'name', state.level.name);
   setText(dom.hudScore, 'score', String(state.score));
   setText(dom.hudTimer, 'timer', `${Math.max(0, state.timeLeft).toFixed(1)}s`);

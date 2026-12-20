@@ -77,6 +77,23 @@ body[data-scene='menu'] .hud { opacity: 0.35; }
 .hud-name .hud-value { overflow: hidden; text-overflow: ellipsis; color: var(--accent); font-size: 1rem; }
 .hud-value.warn { color: var(--danger); animation: pulse 0.6s ease-in-out infinite alternate; }
 
+.level-dots { display: flex; gap: 4px; margin-top: 2px; }
+.level-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--brass);
+  background: transparent;
+  transition: background-color 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+.level-dot.done { background: var(--ok); border-color: var(--ok); }
+.level-dot.current {
+  background: var(--accent);
+  border-color: var(--brass-hi);
+  transform: scale(1.25);
+  box-shadow: 0 0 6px var(--accent);
+}
+
 .hearts { display: flex; gap: 2px; }
 .heart { color: #ff5a5a; text-shadow: 0 0 8px rgba(255, 80, 80, 0.7); }
 .heart.empty { color: #4a3a2a; text-shadow: none; }

@@ -392,10 +392,11 @@ export class Renderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(target), cx, py + ph * 0.42);
-      ctx.font = `${Math.max(10, fs * 0.45)}px ${UI_FONT}`;
-      const color = ok ? '#9dffc2' : sum > target ? '#ff8a70' : '#ffcf66';
+      ctx.font = `${Math.max(10, fs * 0.43)}px ${UI_FONT}`;
+      const diff = sum - target;
+      const color = ok ? '#9dffc2' : diff > 0 ? '#ff8a70' : '#ffcf66';
       ctx.fillStyle = color;
-      ctx.fillText(ok ? `✓ ${sum}` : `${sum} ${sum > target ? '▲' : '▼'}`, cx, py + ph * 0.82);
+      ctx.fillText(ok ? `✓ ${sum}` : `${sum} (${diff > 0 ? '+' : '−'}${Math.abs(diff)})`, cx, py + ph * 0.82);
     }
     ctx.save();
     ctx.translate(b.x - L.lever / 2 - 2, b.y - L.header / 2 + 4);

@@ -16,6 +16,12 @@ const KEY_ACTIONS = {
 // Returns a dispose function (not needed during normal play; listeners are attached once).
 export function createInput({ root, canvas, win }, onAction) {
   const onKey = (e) => {
+    const digit = /^Digit([1-9])$/.exec(e.code);
+    if (digit && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      if (!e.repeat) onAction({ type: 'col', col: Number(digit[1]) - 1 });
+      return;
+    }
     const action = KEY_ACTIONS[e.code];
     if (!action) return;
     const target = e.target;

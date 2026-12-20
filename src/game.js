@@ -186,6 +186,9 @@ export class Game {
       case 'next': this.moveSelection(1, true); break;
       case 'left': this.slideSelected(-1); break;
       case 'right': this.slideSelected(1); break;
+      case 'col':
+        if (action.col >= 0 && action.col < s.columns) this.slideSelectedTo(action.col);
+        break;
       case 'cell': {
         const { rod, col } = action;
         if (rod === null || rod === undefined) {

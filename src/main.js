@@ -22,6 +22,7 @@ const dom = {
   hudHealth: $('hud-health'),
   hudTimer: $('hud-timer'),
   hudWater: $('hud-water'),
+  hudWaterBar: $('hud-water-bar'),
   doneEyebrow: $('done-eyebrow'),
   doneTally: $('done-tally'),
   doneNext: $('done-next'),
@@ -165,6 +166,13 @@ function onHud(state) {
   const w = state.water;
   setText(dom.hudWater, 'water', w.dryCount > 0 ? `${Math.ceil(w.timer)}s${w.finalPhase ? ' ×2' : ''}` : 'flooded');
   dom.hudWater.classList.toggle('warn', w.dryCount > 0 && w.timer <= 3);
+  if (dom.hudWaterBar) {
+    const span = w.rises === 0 ? state.level.water.firstRise : w.interval;
+    const pct = w.dryCount > 0 && span > 0 ? Math.max(0, Math.min(100, (w.timer / span) * 100)) : 0;
+    dom.hudWaterBar.style.width = `${pct.toFixed(1)}%`;
+    dom.hudWaterBar.classList.toggle('warn', w.dryCount > 0 && w.timer <= 3);
+    dom.hudWaterBar.classList.toggle('racing', w.dryCount > 0 && w.finalPhase);
+  }
   const hearts = `${state.health}/${state.maxHealth}`;
   if (hudCache.hearts !== hearts) {
     hudCache.hearts = hearts;

@@ -30,6 +30,7 @@ const dom = {
   doneTally: $('done-tally'),
   doneNext: $('done-next'),
   doneAuto: $('done-auto'),
+  btnHoldAuto: $('btn-hold-auto'),
   overTitle: $('over-title'),
   overDetail: $('over-detail'),
   overScore: $('over-score'),
@@ -194,7 +195,9 @@ function onHud(state) {
     dom.hudHealth.setAttribute('aria-label', `Health ${state.health} of ${state.maxHealth}`);
   }
   if (state.scene === SCENES.LEVEL_DONE) {
-    setText(dom.doneAuto, 'auto', `Continuing automatically in ${Math.max(0, Math.ceil(state.levelDoneTimer))}s…`);
+    const held = state.autoAdvancePaused;
+    setText(dom.doneAuto, 'auto', held ? 'Auto-advance held.' : `Continuing automatically in ${Math.max(0, Math.ceil(state.levelDoneTimer))}s…`);
+    if (dom.btnHoldAuto) setText(dom.btnHoldAuto, 'holdBtn', held ? 'Resume Timer' : 'Hold Timer');
   }
 }
 

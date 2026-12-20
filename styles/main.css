@@ -243,6 +243,7 @@ body[data-scene='menu'] .hud { opacity: 0.35; }
   border-color: var(--brass-hi);
 }
 .btn-ghost { background: transparent; }
+.btn-sm { margin-top: 6px; padding: 6px 14px; font-size: 0.8rem; }
 
 /* Visible keyboard focus everywhere */
 :focus-visible {

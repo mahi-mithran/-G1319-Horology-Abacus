@@ -52,6 +52,7 @@ function createState() {
     loseReason: null,
     loseDetail: '',
     levelDoneTimer: 0,
+    autoAdvancePaused: false,
     clock: 0,          // always-running visual clock
     levelTime: 0,      // time spent playing this level
     flags: {},
@@ -137,6 +138,7 @@ export class Game {
     s.loseDetail = '';
     s.levelTime = 0;
     s.levelDoneTimer = 0;
+    s.autoAdvancePaused = false;
     s.moves = 0;
     s.flags = { ledgerWarn: false, riseWarnAt: -1 };
     s.events.length = 0;
@@ -166,6 +168,7 @@ export class Game {
         break;
       case SCENES.LEVEL_DONE:
         if (type === 'continue' || type === 'confirm') this.advance();
+        else if (type === 'toggleAuto') s.autoAdvancePaused = !s.autoAdvancePaused;
         break;
       case SCENES.OVER:
         if (type === 'retry' || type === 'confirm') this.retryLevel();
@@ -257,8 +260,10 @@ export class Game {
     s.clock += dt;
 
     if (s.scene === SCENES.LEVEL_DONE) {
-      s.levelDoneTimer -= dt;
-      if (s.levelDoneTimer <= 0) this.advance();
+      if (!s.autoAdvancePaused) {
+        s.levelDoneTimer -= dt;
+        if (s.levelDoneTimer <= 0) this.advance();
+      }
       return;
     }
     if (s.scene !== SCENES.PLAYING) return; // paused/menus freeze timer, water and coils

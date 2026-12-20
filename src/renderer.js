@@ -119,6 +119,11 @@ export class Renderer {
     this.layout = null;
     this.celebrate = 0;
     this.waterLine = null; // animated waterline in rod units (visual only)
+    this.hoverCell = null;
+  }
+
+  setHover(cell) {
+    this.hoverCell = cell;
   }
 
   size() {
@@ -290,6 +295,7 @@ export class Renderer {
       this.drawFrame(ctx, pal);
       this.drawLedger(ctx, state, pal);
       this.drawRods(ctx, state, pal);
+      this.drawHover(ctx, state, pal);
       this.drawLevers(ctx, state, pal);
       this.drawCoils(ctx, state);
       this.drawBeads(ctx, state, pal);
@@ -434,6 +440,33 @@ export class Renderer {
         ctx.fill();
       }
     }
+  }
+
+  drawHover(ctx, state, pal) {
+    if (!this.hoverCell || state.scene !== 'playing') return;
+    const L = this.layout;
+    const b = L.board;
+    const { rod, col } = this.hoverCell;
+    const targetRod = rod === null ? state.selected : rod;
+    if (targetRod < 0 || targetRod >= state.rods) return;
+    if (state.beads[targetRod].locked) return;
+    const cx = b.x + (col + 0.5) * L.cellW;
+    const cy = b.y + (targetRod + 0.5) * L.rowH;
+    const r = Math.max(9, Math.min(L.cellW, L.rowH) * 0.34);
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 232, 160, 0.1)';
+    roundRect(ctx, b.x + col * L.cellW + 4, b.y + targetRod * L.rowH + 4, L.cellW - 8, L.rowH - 8, 8);
+    ctx.fill();
+    if (state.beads[targetRod].col !== col) {
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = pal.accent;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 1.04, r * 0.96, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   drawLevers(ctx, state, pal) {

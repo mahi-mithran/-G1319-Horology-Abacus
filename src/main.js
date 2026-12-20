@@ -211,6 +211,24 @@ createInput({ root: document.body, canvas: dom.canvas, win: window }, (action) =
   game.handle(action);
 });
 
+dom.canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch' || game.state.scene !== SCENES.PLAYING) {
+    renderer.setHover(null);
+    return;
+  }
+  const rect = dom.canvas.getBoundingClientRect();
+  const cell = renderer.cellAt(game.state, e.clientX - rect.left, e.clientY - rect.top);
+  renderer.setHover(cell);
+  if (!cell) {
+    dom.canvas.style.cursor = 'default';
+  } else if (cell.rod !== null && game.state.beads[cell.rod]?.locked) {
+    dom.canvas.style.cursor = 'not-allowed';
+  } else {
+    dom.canvas.style.cursor = 'pointer';
+  }
+});
+dom.canvas.addEventListener('pointerleave', () => renderer.setHover(null));
+
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) game.pauseIfPlaying();
 });

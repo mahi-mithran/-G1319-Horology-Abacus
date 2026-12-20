@@ -494,6 +494,19 @@ export class Renderer {
       ctx.fillStyle = '#20180a';
       ctx.beginPath(); ctx.arc(px, y, Math.max(3, len * 0.16), 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = pal.brass; ctx.lineWidth = 1.5; ctx.stroke();
+      if (!drowned && r === state.water.dryCount - 1) {
+        const dx = b.x - L.lever * 0.84;
+        const bob = this.reducedMotion ? 0 : Math.sin(t * 4) * 1.5;
+        const dr = Math.max(4, Math.min(7, L.rowH * 0.11));
+        ctx.save();
+        ctx.fillStyle = danger ? '#ff8a5c' : pal.waterEdge;
+        ctx.beginPath();
+        ctx.moveTo(dx, y - dr * 1.3 + bob);
+        ctx.quadraticCurveTo(dx + dr, y + dr * 0.2 + bob, dx, y + dr + bob);
+        ctx.quadraticCurveTo(dx - dr, y + dr * 0.2 + bob, dx, y - dr * 1.3 + bob);
+        ctx.fill();
+        ctx.restore();
+      }
     }
   }
 

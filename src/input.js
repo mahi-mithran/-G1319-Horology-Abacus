@@ -7,6 +7,7 @@ const KEY_ACTIONS = {
   ArrowRight: 'right', KeyD: 'right',
   Space: 'next',
   Escape: 'pause', KeyP: 'pause',
+  KeyR: 'retry',
   Enter: 'confirm'
 };
 
@@ -21,7 +22,7 @@ export function createInput({ root, canvas, win }, onAction) {
     // Let Enter/Space activate a focused overlay button natively instead of double-firing.
     if ((e.code === 'Enter' || e.code === 'Space') && target && target.tagName === 'BUTTON') return;
     e.preventDefault();
-    if (e.repeat && (action === 'pause' || action === 'confirm' || action === 'next')) return;
+    if (e.repeat && (action === 'pause' || action === 'confirm' || action === 'next' || action === 'retry')) return;
     onAction({ type: action });
   };
 

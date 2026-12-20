@@ -156,10 +156,12 @@ export class Game {
         if (type === 'start' || type === 'confirm') this.newRun();
         break;
       case SCENES.PLAYING:
+        if (type === 'retry') { this.retryLevel(); break; }
         this.handlePlaying(action);
         break;
       case SCENES.PAUSED:
         if (type === 'pause' || type === 'resume' || type === 'confirm') this.setScene(SCENES.PLAYING);
+        else if (type === 'retry') this.retryLevel();
         break;
       case SCENES.LEVEL_DONE:
         if (type === 'continue' || type === 'confirm') this.advance();
@@ -168,7 +170,7 @@ export class Game {
         if (type === 'retry' || type === 'confirm') this.retryLevel();
         break;
       case SCENES.WIN:
-        if (type === 'confirm') this.newRun();
+        if (type === 'confirm' || type === 'retry') this.newRun();
         break;
       default:
         break;

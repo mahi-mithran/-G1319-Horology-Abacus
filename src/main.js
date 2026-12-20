@@ -18,6 +18,7 @@ const dom = {
   hudBalanced: $('hud-balanced'),
   hudMoves: $('hud-moves'),
   hudScore: $('hud-score'),
+  hudScorePop: $('hud-score-pop'),
   hudHealth: $('hud-health'),
   hudTimer: $('hud-timer'),
   hudWater: $('hud-water'),
@@ -85,6 +86,13 @@ function onScene(scene, state) {
 }
 
 const hudCache = {};
+let lastDisplayedScore = 0;
+function triggerAnim(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
 function setText(el, key, value) {
   if (hudCache[key] !== value) { hudCache[key] = value; el.textContent = value; }
 }
@@ -109,6 +117,12 @@ function onHud(state) {
   setText(dom.hudBalanced, 'balanced', `${bCount} / ${state.columns}`);
   dom.hudBalanced.classList.toggle('ok', state.columns > 0 && bCount === state.columns);
   setText(dom.hudMoves, 'moves', String(state.moves));
+  if (state.score > lastDisplayedScore && dom.hudScorePop) {
+    dom.hudScorePop.textContent = `+${state.score - lastDisplayedScore}`;
+    triggerAnim(dom.hudScorePop, 'active');
+    triggerAnim(dom.hudScore, 'bump');
+  }
+  lastDisplayedScore = state.score;
   setText(dom.hudScore, 'score', String(state.score));
   setText(dom.hudTimer, 'timer', `${Math.max(0, state.timeLeft).toFixed(1)}s`);
   dom.hudTimer.classList.toggle('warn', state.timeLeft <= 10);
